@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Gym Routine Creator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b0e11;
+      --panel:#0f1316;
+      --muted:#9aa4a6;
+      --card:#15181b;
+      --accent:#d32f2f; /* gym red */
+      --accent-2:#f6a21d; /* gym orange */
+      --glass:rgba(255,255,255,0.03);
+      --success:#2db57d;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; background:linear-gradient(180deg,#050607,var(--bg)); color:#e6eef2}
+    .app{max-width:980px; margin:28px auto; padding:20px}
+    header{display:flex; gap:14px; align-items:center; margin-bottom:18px}
+    .logo{
+      width:56px; height:56px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,var(--accent),#b71c1c); box-shadow:0 6px 20px rgba(211,47,47,0.18);
+      flex-shrink:0;
+    }
+    header h1{font-size:20px; margin:0}
+    header p{margin:0; color:var(--muted); font-size:13px}
+    .layout{display:grid; grid-template-columns:360px 1fr; gap:18px}
+    .panel{background:linear-gradient(180deg,var(--panel),#0b0d0f); border-radius:10px; padding:16px; box-shadow:0 8px 30px rgba(2,6,8,0.6); border:1px solid rgba(255,255,255,0.02)}
+    .section-title{font-weight:700; color:#fff; margin-bottom:10px; letter-spacing:0.4px}
+    .inputs{display:flex; flex-direction:column; gap:8px}
+    .input-row{display:flex; gap:8px; align-items:center}
+    .input-row input{
+      flex:1; background:var(--card); border:1px solid rgba(255,255,255,0.04); color:#fff;
+      padding:10px 12px; border-radius:8px; outline:none; font-size:14px;
+    }
+    .small-btn{
+      background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted);
+      padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px;
+    }
+    .add-remove{display:flex; gap:8px; margin-top:6px}
+    .muted{color:var(--muted); font-size:13px}
+    .controls{display:flex; gap:8px; margin-top:12px; align-items:center}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),#a92323); color:white; padding:10px 12px; border-radius:8px; border:0; cursor:pointer; font-weight:700;
+      box-shadow:0 8px 18px rgba(211,47,47,0.14);
+    }
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); font-weight:600}
+    .time-control{display:flex; gap:10px; align-items:center; margin-top:12px}
+    .time-control input[type=range]{width:100%}
+    .value-bubble{min-width:64px; text-align:center; padding:8px; border-radius:8px; background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01)); font-weight:700}
+    .routine-list{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+    .exercise-item{display:flex; justify-content:space-between; gap:12px; padding:10px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02)}
+    .tag{background:linear-gradient(90deg,var(--accent-2),rgba(246,162,29,0.12)); color:#fff; padding:6px 8px; border-radius:6px; font-weight:700; font-size:13px}
+    .meta{color:var(--muted); font-size:13px}
+    .desc{color:#ffdcd1; font-size:13px}
+    .timer{display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:14px; padding:12px; border-radius:10px; background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02)}
+    .big-time{font-size:22px; font-weight:800; color:#fff}
+    .progress{height:10px; background:rgba(255,255,255,0.03); border-radius:8px; overflow:hidden; width:220px}
+    .progress > i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); width:0%}
+    .toolbar{display:flex; gap:8px; margin-top:12px}
+    .notice{padding:10px; border-radius:8px; background:linear-gradient(90deg, rgba(211,47,47,0.06), rgba(246,162,29,0.03)); color:var(--muted); margin-top:12px}
+    @media (max-width:900px){
+      .layout{grid-template-columns:1fr; }
+      .progress{width:120px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Gym Routine Creator">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="2" height="6" rx="1" fill="#fff" opacity="0.12"/><rect x="19" y="9" width="2" height="6" rx="1" fill="#fff" opacity="0.12"/><path d="M6 12v-2a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>Gym Routine Creator</h1>
+        <p class="muted">Type muscle groups (3–5), set daily time, generate gym-focused routines with a built-in timer.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="panel" aria-labelledby="controls-title">
+        <div id="controls-title" class="section-title">Muscle Groups (3–5)</div>
+
+        <div class="inputs" id="inputsArea">
+          <!-- JS populates input rows -->
+        </div>
+
+        <div class="add-remove">
+          <button id="addInput" class="small-btn">+ Add (max 5)</button>
+          <button id="removeInput" class="small-btn">- Remove (min 3)</button>
+          <div style="flex:1"></div>
+          <div class="muted">Tip: use "Quads", "Chest", "Lats", etc.</div>
+        </div>
+
+        <div class="section-title" style="margin-top:14px">Time per day</div>
+        <div class="time-control">
+          <input id="timeRange" class="slider" type="range" min="5" max="90" step="1" value="45" aria-label="Time per day slider">
+          <div id="timeValue" class="value-bubble">45 min</div>
+        </div>
+
+        <div style="margin-top:10px; color:var(--muted); font-size:13px">Include warm-up/cool-down and enable auto timer for hands-free sessions.</div>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-top:12px">
+          <label style="display:flex; gap:8px; align-items:center"><input type="checkbox" id="includeWarmup" checked> Warm-up (5m)</label>
+          <label style="display:flex; gap:8px; align-items:center; margin-left:12px"><input type="checkbox" id="includeCooldown" checked> Cool-down (5m)</label>
+          <label style="display:flex; gap:8px; align-items:center; margin-left:auto"><input type="checkbox" id="autoTimer" checked> Auto timer</label>
+        </div>
+
+        <div class="controls">
+          <button id="generateBtn" class="btn">Create Routine</button>
+          <button id="startBtn" class="btn" style="display:none;background:linear-gradient(90deg,#0b7a3b,#27a06b)">Start</button>
+          <button id="copyBtn" class="btn ghost">Copy</button>
+        </div>
+
+        <div class="notice" id="notice" style="display:none">Make sure to warm up and use correct form. Adjust weights as needed.</div>
+      </div>
+
+      <div class="panel" aria-labelledby="routine-title">
+        <div id="routine-title" class="section-title">Your Routine</div>
+
+        <div id="routineContainer">
+          <div class="muted">No routine yet. Enter 3–5 muscle groups and click "Create Routine".</div>
+        </div>
+
+        <div id="timerArea" style="display:none" aria-live="polite">
+          <div class="timer">
+            <div style="display:flex; gap:12px; align-items:center">
+              <div class="tag" id="currentTag">Warm-up</div>
+              <div>
+                <div style="font-weight:800" id="currentName">Jumping Jacks</div>
+                <div class="meta" id="currentDesc">Full-body warm-up to raise heart rate</div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px">
+              <div style="text-align:right">
+                <div class="big-time" id="timeLeft">00:00</div>
+                <div class="meta" style="text-align:right" id="nextUp">Next: —</div>
+              </div>
+              <div>
+                <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button id="prevBtn" class="small-btn">Prev</button>
+            <button id="pauseBtn" class="small-btn">Pause</button>
+            <button id="nextBtn" class="small-btn">Next</button>
+            <div style="flex:1"></div>
+            <div class="muted" id="routineProgress">0 / 0</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      // Exercise database (gym-focused)
+      const EXERCISES = {
+        chest: [
+          {name:"Barbell Bench Press", desc:"Compound chest press — 4 sets of 6–10 reps"},
+          {name:"Dumbbell Bench Press", desc:"Control the descent, squeeze at the top"},
+          {name:"Incline Dumbbell Press", desc:"Upper chest focus"},
+          {name:"Cable Flys", desc:"Slow concentric, control eccentric"}
+        ],
+        back: [
+          {name:"Deadlift", desc:"Hinge at hips, keep neutral spine"},
+          {name:"Barbell Row", desc:"Chest supported or bent-over rows"},
+          {name:"Lat Pulldown", desc:"Full lat engagement"},
+          {name:"Seated Cable Row", desc:"Squeeze shoulder blades together"}
+        ],
+        legs: [
+          {name:"Back Squat", desc:"Depth and knee tracking, 4 sets of 6–10"},
+          {name:"Leg Press", desc:"Push through heels"},
+          {name:"Walking Lunges", desc:"Controlled steps with full range"},
+          {name:"Romanian Deadlift", desc:"Hamstring and glute focus"}
+        ],
+        shoulders: [
+          {name:"Overhead Press", desc:"Standing or seated, press with control"},
+          {name:"Arnold Press", desc:"Rotational press for full deltoid"},
+          {name:"Lateral Raise", desc:"Light weight, strict form"}
+        ],
+        biceps: [
+          {name:"Barbell Curl", desc:"Full range, avoid swinging"},
+          {name:"Incline Dumbbell Curl", desc:"Stretch and peak contraction"},
+          {name:"Hammer Curl", desc:"Brachialis emphasis"}
+        ],
+        triceps: [
+          {name:"Close-Grip Bench Press", desc:"Compound triceps focus"},
+          {name:"Tricep Rope Pushdown", desc:"Finish with full extension"},
+          {name:"Overhead Tricep Extension", desc:"Stretch at top"}
+        ],
+        core: [
+          {name:"Hanging Leg Raises", desc:"Control, avoid swinging"},
+          {name:"Plank Variations", desc:"Timed holds, progressive difficulty"},
+          {name:"Cable Woodchoppers", desc:"Anti-rotation core strength"}
+        ],
+        glutes: [
+          {name:"Hip Thrusts", desc:"Squeeze at the top, controlled descent"},
+          {name:"Bulgarian Split Squat", desc:"Single-leg strength and balance"},
+          {name:"Glute Bridge", desc:"Warm-up or accessory"}
+        ],
+        calves: [
+          {name:"Standing Calf Raise", desc:"Full range, pause at top"},
+          {name:"Seated Calf Raise", desc:"Soleus emphasis"}
+        ],
+        fullbody: [
+          {name:"Kettlebell Swing", desc:"Hip hinge power movement"},
+          {name:"Burpees", desc:"High-intensity full-body movement"},
+          {name:"Farmer's Walk", desc:"Grip, core, and posterior chain"}
+        ]
+      };
+
+      const KEYWORDS = {
+        leg:['leg','quad','quads','ham','hamstring','glute','glutes','thigh','squat'],
+        chest:['chest','pec','pector','bench'],
+        back:['back','lats','lat','deadlift','row','romanian'],
+        shoulders:['shoulder','deltoid','delts','overhead'],
+        biceps:['bicep','biceps','curl','arm'],
+        triceps:['tricep','triceps','tricep','pressdown'],
+        core:['core','abs','abdominal','abs','oblique','plank'],
+        calves:['calf','calves','soleus'],
+        glutes:['glute','glutes','hip thrust'],
+        fullbody:['full body','fullbody','conditioning','cardio']
+      };
+
+      // Elements
+      const inputsArea = document.getElementById('inputsArea');
+      const addInputBtn = document.getElementById('addInput');
+      const removeInputBtn = document.getElementById('removeInput');
+      const timeRange = document.getElementById('timeRange');
+      const timeValue = document.getElementById('timeValue');
+      const generateBtn = document.getElementById('generateBtn');
+      const startBtn = document.getElementById('startBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const includeWarmup = document.getElementById('includeWarmup');
+      const includeCooldown = document.getElementById('includeCooldown');
+      const autoTimer = document.getElementById('autoTimer');
+      const notice = document.getElementById('notice');
+
+      const routineContainer = document.getElementById('routineContainer');
+      const timerArea = document.getElementById('timerArea');
+      const currentTag = document.getElementById('currentTag');
+      const currentName = document.getElementById('currentName');
+      const currentDesc = document.getElementById('currentDesc');
+      const timeLeft = document.getElementById('timeLeft');
+      const nextUp = document.getElementById('nextUp');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const routineProgress = document.getElementById('routineProgress');
+
+      // state
+      let inputCount = 3; // start with 3
+      const minInputs = 3;
+      const maxInputs = 5;
+      let currentRoutine = null;
+      let timerState = { index:0, remaining:0, running:false, intervalId:null, elapsedForSegment:0, totalSeconds:0 };
+
+      // initialize inputs
+      function renderInputs(){
+        inputsArea.innerHTML = '';
+        for(let i=0;i<inputCount;i++){
+          const row = document.createElement('div');
+          row.className = 'input-row';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.placeholder = i===0 ? 'Chest' : (i===1 ? 'Back' : (i===2 ? 'Legs' : ('Muscle '+(i+1))));
+          input.id = 'muscleInput'+i;
+          // prefill first three with common groups
+          if(i===0) input.value = 'Chest';
+          if(i===1) input.value = 'Back';
+          if(i===2) input.value = 'Legs';
+          row.appendChild(input);
+          inputsArea.appendChild(row);
+        }
+        removeInputBtn.disabled = inputCount <= minInputs;
+        addInputBtn.disabled = inputCount >= maxInputs;
+      }
+      renderInputs();
+
+      addInputBtn.addEventListener('click', ()=>{
+        if(inputCount >= maxInputs) return;
+        inputCount++;
+        renderInputs();
+      });
+      removeInputBtn.addEventListener('click', ()=>{
+        if(inputCount <= minInputs) return;
+        inputCount--;
+        renderInputs();
+      });
+
+      // time control
+      function updateTimeBubble(){ timeValue.textContent = timeRange.value + ' min'; }
+      timeRange.addEventListener('input', updateTimeBubble);
+      updateTimeBubble();
+
+      // utilities
+      function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+      function formatTimeSecs(s){
+        s = Math.max(0, Math.round(s));
+        const m = Math.floor(s/60);
+        const sec = s%60;
+        return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+      }
+
+      // heuristics: map typed muscle name to an exercise list key
+      function mapToCategory(label){
+        if(!label) return 'fullbody';
+        const txt = label.toLowerCase().trim();
+        // exact matches
+        for(const k in EXERCISES){
+          if(k === txt) return k;
+        }
+        // keywords
+        for(const cat in KEYWORDS){
+          const keys = KEYWORDS[cat];
+          for(const kw of keys){
+            if(txt.includes(kw)) return cat;
+          }
+        }
+        // check if label contains known words from EXERCISES keys or MUSCLE_LABEL names
+        for(const k in EXERCISES){
+          if(txt.includes(k)) return k;
+        }
+        // fallback
+        return 'fullbody';
+      }
+
+      // pick an exercise for a given typed muscle label
+      function pickExerciseFor(label, usedNames){
+        const cat = mapToCategory(label);
+        const list = EXERCISES[cat] || EXERCISES.fullbody;
+        // prefer unused within list
+        for(let i=0;i<list.length;i++){
+          const candidate = list[(Math.floor(Math.random()*list.length)+i) % list.length];
+          if(!usedNames.has(candidate.name)) {
+            usedNames.add(candidate.name);
+            return {muscle: label, tag: capitalizeWords(label), name: candidate.name, desc: candidate.desc};
+          }
+        }
+        // fallback duplicate allowed
+        const cand = list[Math.floor(Math.random()*list.length)];
+        usedNames.add(cand.name);
+        return {muscle: label, tag: capitalizeWords(label), name: cand.name, desc: cand.desc};
+      }
+
+      function capitalizeWords(s){
+        return s.split(/\s+/).map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+      }
+
+      // Routine generation
+      function generateRoutine(){
+        // collect inputs
+        const inputs = [];
+        for(let i=0;i<inputCount;i++){
+          const v = (document.getElementById('muscleInput'+i) || {}).value || '';
+          const t = v.trim();
+          if(t) inputs.push(t);
+        }
+        if(inputs.length < minInputs){
+          alert('Please enter at least '+minInputs+' muscle groups (3–5).');
+          return;
+        }
+        if(inputs.length > maxInputs){
+          alert('Max '+maxInputs+' muscle groups allowed.');
+          return;
+        }
+
+        const totalMinutes = parseInt(timeRange.value,10);
+        if(totalMinutes < 5){
+          alert('Choose at least 5 minutes.');
+          return;
+        }
+
+        const warm = includeWarmup.checked && totalMinutes >= 6 ? 5 : 0;
+        const cool = includeCooldown.checked && totalMinutes >= 10 ? 5 : 0;
+        let remainingMinutes = totalMinutes - warm - cool;
+        if(remainingMinutes < 0) remainingMinutes = 0;
+
+        // decide main exercises count: 1 per ~4 minutes, limited to between inputs.length and 8
+        const estimated = clamp(Math.floor(remainingMinutes / 4), inputs.length, 8);
+        const mainCount = Math.max(inputs.length, estimated);
+
+        const seq = [];
+        if(warm) seq.push({tag:'Warm-up', name:'Dynamic Warm-up', desc:'Light cardio & mobility (e.g., band pull-aparts, jumping jacks)', durationSec:warm*60});
+
+        // create main exercises by cycling through typed inputs
+        const usedNames = new Set();
+        for(let i=0;i<mainCount;i++){
+          const label = inputs[i % inputs.length];
+          const ex = pickExerciseFor(label, usedNames);
+          seq.push({tag: ex.tag, name: ex.name, desc: ex.desc, durationSec:0}); // duration assigned later
+        }
+
+        if(cool) seq.push({tag:'Cool-down', name:'Stretch & Mobility', desc:'Gentle stretches to lower heart rate', durationSec:cool*60});
+
+        // allocate time to main exercises evenly across the main portion
+        const mainSeconds = remainingMinutes * 60;
+        const mainSegments = seq.filter(s => s.tag !== 'Warm-up' && s.tag !== 'Cool-down');
+        const perSec = mainSegments.length ? Math.max(30, Math.floor(mainSeconds / mainSegments.length)) : 0;
+        let idx = 0;
+        seq.forEach(s=>{
+          if(s.tag !== 'Warm-up' && s.tag !== 'Cool-down'){
+            s.durationSec = perSec;
+            idx++;
+          }
+        });
+
+        // if no warm/cool and mainSeconds is 0 (because user chose small totalTime), distribute some minimal times
+        if(seq.every(s=>s.durationSec===0)){
+          seq.forEach(s=> s.durationSec = 60); // default 1 minute per segment
+        }
+
+        // adjust to exactly match total minutes (distribute remainder)
+        let totalSec = seq.reduce((a,b)=>a+(b.durationSec||0),0);
+        const targetSec = totalMinutes * 60;
+        let diff = targetSec - totalSec;
+        let iAdjust = 0;
+        while(diff !== 0 && seq.length){
+          // skip warm/cool when removing time if too small? keep simple: distribute +/-1 sec across all
+          seq[iAdjust % seq.length].durationSec += diff > 0 ? 1 : -1;
+          diff += diff > 0 ? -1 : 1;
+          iAdjust++;
+        }
+
+        currentRoutine = { totalMinutes, seq };
+        showRoutine();
+      }
+
+      // show routine
+      function showRoutine(){
+        if(!currentRoutine){
+          routineContainer.innerHTML = '<div class="muted">No routine yet. Create one.</div>';
+          startBtn.style.display = 'none';
+          timerArea.style.display = 'none';
+          return;
+        }
+        const {seq, totalMinutes} = currentRoutine;
+        routineContainer.innerHTML = '';
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'center';
+        header.innerHTML = `<div style="font-weight:800">${totalMinutes} min Gym Routine</div><div class="meta">${seq.length} segments</div>`;
+        routineContainer.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'routine-list';
+        seq.forEach((s, idx)=>{
+          const item = document.createElement('div');
+          item.className = 'exercise-item';
+          const mins = Math.floor((s.durationSec||0)/60);
+          const secs = String((s.durationSec||0)%60).padStart(2,'0');
+          item.innerHTML = `<div style="display:flex; gap:10px; align-items:center">
+            <div class="tag">${s.tag}</div>
+            <div>
+              <div style="font-weight:800">${s.name}</div>
+              <div class="meta">${s.desc}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800">${mins}:${secs}</div>
+            <div class="meta">Segment ${idx+1}</div>
+          </div>`;
+          list.appendChild(item);
+        });
+        routineContainer.appendChild(list);
+        startBtn.style.display = 'inline-block';
+        timerArea.style.display = 'none';
+        notice.style.display = 'block';
+      }
+
+      // timer logic
+      function startRoutine(autoStart=true){
+        if(!currentRoutine) return;
+        timerState.index = 0;
+        timerState.elapsedForSegment = 0;
+        timerState.running = false;
+        timerState.intervalId && clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+        timerState.totalSeconds = currentRoutine.totalMinutes * 60;
+        timerArea.style.display = 'block';
+        startBtn.style.display = 'none';
+        updateTimerDisplay();
+        if(autoStart && autoTimer.checked){
+          togglePlay(true);
+        } else {
+          togglePlay(false);
+        }
+      }
+
+      function updateTimerDisplay(){
+        const seg = currentRoutine.seq[timerState.index];
+        currentTag.textContent = seg.tag;
+        currentName.textContent = seg.name;
+        currentDesc.textContent = seg.desc;
+        timerState.remaining = Math.max(0, (seg.durationSec || 0) - timerState.elapsedForSegment);
+        timeLeft.textContent = formatTimeSecs(timerState.remaining);
+        const nextSeg = currentRoutine.seq[timerState.index+1];
+        nextUp.textContent = nextSeg ? 'Next: ' + nextSeg.name : 'Next: —';
+        const segTotal = seg.durationSec || 1;
+        const pct = Math.round((timerState.elapsedForSegment / segTotal) * 100);
+        progressBar.style.width = pct + '%';
+        routineProgress.textContent = `${timerState.index+1} / ${currentRoutine.seq.length}`;
+        pauseBtn.textContent = timerState.running ? 'Pause' : (timerState.intervalId ? 'Resume' : 'Start');
+      }
+
+      function tick(){
+        timerState.elapsedForSegment++;
+        const seg = currentRoutine.seq[timerState.index];
+        const segTotal = seg.durationSec || 1;
+        const remaining = Math.max(0, segTotal - timerState.elapsedForSegment);
+        timeLeft.textContent = formatTimeSecs(remaining);
+        const pct = Math.round((timerState.elapsedForSegment / segTotal) * 100);
+        progressBar.style.width = pct + '%';
+        if(remaining <= 0){
+          if(timerState.index < currentRoutine.seq.length - 1){
+            timerState.index++;
+            timerState.elapsedForSegment = 0;
+            updateTimerDisplay();
+          } else {
+            // finished
+            clearInterval(timerState.intervalId);
+            timerState.intervalId = null;
+            timerState.running = false;
+            pauseBtn.textContent = 'Restart';
+            currentTag.textContent = 'Done';
+            currentName.textContent = 'Routine complete';
+            currentDesc.textContent = 'Great job — cool down and recover.';
+            timeLeft.textContent = '00:00';
+            progressBar.style.width = '100%';
+            startBtn.style.display = 'inline-block';
+          }
+        }
+      }
+
+      function togglePlay(force){
+        if(typeof force === 'boolean'){
+          if(force === true){
+            if(!timerState.running){
+              timerState.running = true;
+              pauseBtn.textContent = 'Pause';
+              timerState.intervalId && clearInterval(timerState.intervalId);
+              timerState.intervalId = setInterval(tick, 1000);
+            }
+          } else {
+            if(timerState.running){
+              timerState.running = false;
+              clearInterval(timerState.intervalId);
+              timerState.intervalId = null;
+              pauseBtn.textContent = 'Resume';
+            }
+          }
+        } else {
+          if(timerState.running) togglePlay(false); else togglePlay(true);
+        }
+      }
+
+      // control wiring
+      generateBtn.addEventListener('click', generateRoutine);
+      startBtn.addEventListener('click', ()=>{
+        if(!currentRoutine){ alert('Generate a routine first.'); return; }
+        startRoutine(true);
+      });
+      copyBtn.addEventListener('click', ()=>{
+        if(!currentRoutine){ alert('No routine to copy.'); return; }
+        const parts = [`Gym Routine — ${currentRoutine.totalMinutes} min`, ''];
+        currentRoutine.seq.forEach((s,i)=>{
+          const mins = Math.floor((s.durationSec||0)/60);
+          const secs = String((s.durationSec||0)%60).padStart(2,'0');
+          parts.push(`${i+1}. [${s.tag}] ${s.name} — ${mins}:${secs} — ${s.desc}`);
+        });
+        const text = parts.join('\n');
+        if(navigator.clipboard){
+          navigator.clipboard.writeText(text).then(()=> alert('Routine copied to clipboard.'));
+        } else {
+          prompt('Copy the routine text:', text);
+        }
+      });
+
+      prevBtn.addEventListener('click', ()=>{
+        if(!currentRoutine) return;
+        if(timerState.index > 0){
+          timerState.index--;
+          timerState.elapsedForSegment = 0;
+          updateTimerDisplay();
+        }
+      });
+      nextBtn.addEventListener('click', ()=>{
+        if(!currentRoutine) return;
+        if(timerState.index < currentRoutine.seq.length - 1){
+          timerState.index++;
+          timerState.elapsedForSegment = 0;
+          updateTimerDisplay();
+        } else {
+          timerState.index = currentRoutine.seq.length - 1;
+          timerState.elapsedForSegment = currentRoutine.seq[timerState.index].durationSec;
+          updateTimerDisplay();
+        }
+      });
+      pauseBtn.addEventListener('click', ()=>{
+        if(!currentRoutine) return;
+        if(!timerState.running && timerState.intervalId === null && pauseBtn.textContent === 'Restart'){
+          // restart routine
+          timerState.index = 0;
+          timerState.elapsedForSegment = 0;
+          updateTimerDisplay();
+          togglePlay(true);
+          return;
+        }
+        togglePlay();
+      });
+
+      // keyboard space toggles play/pause
+      window.addEventListener('keydown', (e)=>{
+        if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){
+          e.preventDefault();
+          if(timerArea.style.display === 'block') togglePlay();
+        }
+      });
+
+      // initial: render inputs (prefilled)
+      renderInputs();
+
+    })();
+  </script>
+</body>
+</html>
